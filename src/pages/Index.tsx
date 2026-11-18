@@ -13,10 +13,10 @@ import { PropertyData } from "@/types/responses";
 const PROPERTY_TYPES = ["All", "Open Plots", "Apartments", "Gated Villas", "Gated Communities"];
 
 const PLOT_OPTIONS = [
-  { sqft: "2 Cents", price: 3500 },
-  { sqft: "4 Cents", price: 4500 },
-  { sqft: "6 Cents", price: 5500 },
-  { sqft: "8 Cents", price: 6500 },
+  { sqft: "2 Cents", price: 4500 },
+  { sqft: "4 Cents", price: 5500 },
+  { sqft: "6 Cents", price: 6500 },
+  { sqft: "8 Cents", price: 7500 },
 ];
 
 // ── Plot Booking Modal ────────────────────────────────────────────────────────
