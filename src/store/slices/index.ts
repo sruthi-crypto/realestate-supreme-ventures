@@ -3,7 +3,7 @@
 import axios from "axios";
 import { createSlice, createAsyncThunk, Draft } from "@reduxjs/toolkit";
 // import { BASE_URL } from "constants";
-import { BASE_URL } from "@/constants";
+import { BASE_URL, GETALLUSERS } from "@/constants";
 
 interface ApiOptions<T, R> {
   get?: () => Promise<R>;
@@ -136,6 +136,20 @@ type ExtendedData<T> = T & {
   endPoint?: string;
 };
 
+export const isProtectedAdminRequest = (
+  endpoint: string,
+  method: "get" | "post" | "patch" | "put" | "delete"
+) => {
+  const normalizedEndpoint = endpoint.replace(/^\/+|\/+$/g, "");
+
+  if (method === "get") {
+    return normalizedEndpoint === GETALLUSERS;
+  }
+
+  return !normalizedEndpoint.startsWith("users/") &&
+    !normalizedEndpoint.startsWith("user-auth/");
+};
+
 function isExtendedData<T>(data: T | ExtendedData<T>): data is ExtendedData<T> {
   return (
     typeof data === "object" &&
@@ -184,11 +198,10 @@ export default function sliceCreator<T extends object | undefined, R>(
         return response;
 
       } catch (err: any) {
-        // User sign-in/sign-up failures must stay on the user-auth screen.
-        // Only protected admin requests should clear the admin session and redirect.
-        const isAuthenticationEndpoint =
-          finalEndpoint.includes("login") || finalEndpoint.startsWith("user-auth/");
-        if (err.response?.status === 401 && !isAuthenticationEndpoint) {
+        if (
+          err.response?.status === 401 &&
+          isProtectedAdminRequest(finalEndpoint, method)
+        ) {
           if (typeof window !== "undefined") {
             localStorage.clear();
             window.location.href = "/login";
